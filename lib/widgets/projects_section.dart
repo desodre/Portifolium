@@ -1,6 +1,7 @@
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr/dom.dart';
 import '../data/portfolio_data.dart';
+import '../services/github_api_service.dart';
 import '../utils/web_utils.dart';
 import 'section_title.dart';
 
@@ -16,6 +17,7 @@ class ProjectsSection extends StatefulComponent {
 class _ProjectsSectionState extends State<ProjectsSection> {
   String _selectedFilter = 'all';
   String? _activeCaseStudyName;
+  Map<String, GitHubRepoMeta> _repoMeta = const {};
   Unsubscribe? _unsubEsc;
   Unsubscribe? _unsubFocusTrap;
 
@@ -23,6 +25,88 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   void initState() {
     super.initState();
     _unsubEsc = subscribeEscapeKey(_closeCaseStudy);
+    if (kIsWeb) {
+      _loadGitHubRepos();
+    }
+  }
+
+  Future<void> _loadGitHubRepos() async {
+    final repos = await GitHubApiService.fetchRepos();
+    if (!mounted || repos.isEmpty) return;
+    setState(() => _repoMeta = repos);
+  }
+
+  GitHubRepoMeta? _resolveRepoMeta(ProjectEntry proj) {
+    final slug = (proj.githubRepo ?? GitHubApiService.extractRepoSlug(proj.url))
+        ?.toLowerCase();
+    if (slug == null) return null;
+    return _repoMeta[slug];
+  }
+
+  Component _buildLiveMetaRow(GitHubRepoMeta meta, PortfolioContent content) {
+    return div(
+      classes: 'proj-live-meta',
+      attributes: {'aria-label': content.projLiveApiBadge},
+      [
+        if (meta.language != null && meta.language!.isNotEmpty)
+          span(
+            classes: 'proj-live-item',
+            attributes: {'title': '${content.projMetaLanguage}: ${meta.language}'},
+            [
+              span(
+                classes: 'material-symbols-outlined icon',
+                attributes: {'aria-hidden': 'true'},
+                [Component.text('code')],
+              ),
+              Component.text(meta.language!),
+            ],
+          ),
+        span(
+          classes: 'proj-live-item',
+          attributes: {
+            'aria-label': '${meta.stargazersCount} ${content.projMetaStars}',
+            'title': '${meta.stargazersCount} ${content.projMetaStars}',
+          },
+          [
+            span(
+              classes: 'material-symbols-outlined icon',
+              attributes: {'aria-hidden': 'true'},
+              [Component.text('star')],
+            ),
+            Component.text('${meta.stargazersCount}'),
+          ],
+        ),
+        span(
+          classes: 'proj-live-item',
+          attributes: {
+            'aria-label': '${meta.forksCount} ${content.projMetaForks}',
+            'title': '${meta.forksCount} ${content.projMetaForks}',
+          },
+          [
+            span(
+              classes: 'material-symbols-outlined icon',
+              attributes: {'aria-hidden': 'true'},
+              [Component.text('call_split')],
+            ),
+            Component.text('${meta.forksCount}'),
+          ],
+        ),
+        if (meta.pushedAt != null)
+          span(
+            classes: 'proj-live-item',
+            [
+              span(
+                classes: 'material-symbols-outlined icon',
+                attributes: {'aria-hidden': 'true'},
+                [Component.text('schedule')],
+              ),
+              Component.text(
+                '${content.projMetaUpdated} ${GitHubApiService.formatPushedDate(meta.pushedAt!, content.contribMonthAbbrs)}',
+              ),
+            ],
+          ),
+      ],
+    );
   }
 
   @override
@@ -138,6 +222,8 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                 classes: 'case-study-summary',
                 [Component.text(activeProject.description)],
               ),
+              if (_resolveRepoMeta(activeProject) != null)
+                _buildLiveMetaRow(_resolveRepoMeta(activeProject)!, content),
               div(classes: 'case-study-block', [
                 h4(
                   classes: 'case-study-heading',
@@ -239,31 +325,42 @@ class _ProjectsSectionState extends State<ProjectsSection> {
           subtitle: content.sectionProjectsSubtitle,
           indexTag: '02',
         ),
-        div(
-          classes: 'filter-pills-row',
-          attributes: {'role': 'group', 'aria-label': content.sectionProjects},
-          [
-            for (final (id, label) in filters)
-              () {
-                final isActive = _selectedFilter == id;
-                return button(
-                  classes: 'filter-pill${isActive ? ' active' : ''}',
-                  attributes: {
-                    'type': 'button',
-                    'aria-pressed': '$isActive',
-                  },
-                  events: {
-                    'click': (_) {
-                      if (_selectedFilter != id) {
-                        setState(() => _selectedFilter = id);
-                      }
+        div(classes: 'projects-toolbar', [
+          div(
+            classes: 'filter-pills-row',
+            attributes: {'role': 'group', 'aria-label': content.sectionProjects},
+            [
+              for (final (id, label) in filters)
+                () {
+                  final isActive = _selectedFilter == id;
+                  return button(
+                    classes: 'filter-pill${isActive ? ' active' : ''}',
+                    attributes: {
+                      'type': 'button',
+                      'aria-pressed': '$isActive',
                     },
-                  },
-                  [Component.text(label)],
-                );
-              }(),
-          ],
-        ),
+                    events: {
+                      'click': (_) {
+                        if (_selectedFilter != id) {
+                          setState(() => _selectedFilter = id);
+                        }
+                      },
+                    },
+                    [Component.text(label)],
+                  );
+                }(),
+            ],
+          ),
+          if (_repoMeta.isNotEmpty)
+            span(classes: 'proj-api-badge', [
+              span(
+                classes: 'proj-api-dot',
+                attributes: {'aria-hidden': 'true'},
+                [],
+              ),
+              Component.text(content.projLiveApiBadge),
+            ]),
+        ]),
         div(
           classes: 'projects-grid',
           [
@@ -317,6 +414,10 @@ class _ProjectsSectionState extends State<ProjectsSection> {
 
                     // Description
                     p(classes: 'proj-desc', [Component.text(proj.description)]),
+
+                    // Live GitHub REST API metadata (when matched & available)
+                    if (_resolveRepoMeta(proj) != null)
+                      _buildLiveMetaRow(_resolveRepoMeta(proj)!, content),
 
                     // Tech tags
                     div(classes: 'tech-chips-wrap', [

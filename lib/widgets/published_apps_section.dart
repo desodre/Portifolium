@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr/dom.dart';
 import '../data/portfolio_data.dart';
+import '../services/github_api_service.dart';
 import '../utils/web_utils.dart';
 import 'section_title.dart';
 
@@ -28,6 +29,7 @@ class _PublishedAppsSectionState extends State<PublishedAppsSection> {
   Unsubscribe? _unsubVisibility;
   String? _copiedPkgName;
   Timer? _copyPkgTimer;
+  Map<String, GitHubRepoMeta> _repoMeta = const {};
 
   bool get _shouldPause =>
       _isHovered ||
@@ -46,7 +48,21 @@ class _PublishedAppsSectionState extends State<PublishedAppsSection> {
         if (!mounted) return;
         setState(() => _isPageHidden = isHidden);
       });
+      _loadGitHubRepos();
     }
+  }
+
+  Future<void> _loadGitHubRepos() async {
+    final repos = await GitHubApiService.fetchRepos();
+    if (!mounted || repos.isEmpty) return;
+    setState(() => _repoMeta = repos);
+  }
+
+  GitHubRepoMeta? _resolveLibMeta(OpenSourceLibrary lib) {
+    final slug = (lib.githubRepo ?? GitHubApiService.extractRepoSlug(lib.url))
+        ?.toLowerCase();
+    if (slug == null) return null;
+    return _repoMeta[slug];
   }
 
   Future<void> _handleCopyPackageCmd(String pkgName, String cmd) async {
@@ -601,6 +617,79 @@ class _PublishedAppsSectionState extends State<PublishedAppsSection> {
               ]),
               h4(classes: 'lib-name', [Component.text(lib.name)]),
               p(classes: 'lib-desc', [Component.text(lib.description)]),
+              if (_resolveLibMeta(lib) != null)
+                () {
+                  final meta = _resolveLibMeta(lib)!;
+                  return div(
+                    classes: 'proj-live-meta lib-live-meta',
+                    attributes: {'aria-label': content.projLiveApiBadge},
+                    [
+                      if (meta.language != null && meta.language!.isNotEmpty)
+                        span(
+                          classes: 'proj-live-item',
+                          attributes: {
+                            'title': '${content.projMetaLanguage}: ${meta.language}'
+                          },
+                          [
+                            span(
+                              classes: 'material-symbols-outlined icon',
+                              attributes: {'aria-hidden': 'true'},
+                              [Component.text('code')],
+                            ),
+                            Component.text(meta.language!),
+                          ],
+                        ),
+                      span(
+                        classes: 'proj-live-item',
+                        attributes: {
+                          'aria-label':
+                              '${meta.stargazersCount} ${content.projMetaStars}',
+                          'title':
+                              '${meta.stargazersCount} ${content.projMetaStars}',
+                        },
+                        [
+                          span(
+                            classes: 'material-symbols-outlined icon',
+                            attributes: {'aria-hidden': 'true'},
+                            [Component.text('star')],
+                          ),
+                          Component.text('${meta.stargazersCount}'),
+                        ],
+                      ),
+                      span(
+                        classes: 'proj-live-item',
+                        attributes: {
+                          'aria-label':
+                              '${meta.forksCount} ${content.projMetaForks}',
+                          'title':
+                              '${meta.forksCount} ${content.projMetaForks}',
+                        },
+                        [
+                          span(
+                            classes: 'material-symbols-outlined icon',
+                            attributes: {'aria-hidden': 'true'},
+                            [Component.text('call_split')],
+                          ),
+                          Component.text('${meta.forksCount}'),
+                        ],
+                      ),
+                      if (meta.pushedAt != null)
+                        span(
+                          classes: 'proj-live-item',
+                          [
+                            span(
+                              classes: 'material-symbols-outlined icon',
+                              attributes: {'aria-hidden': 'true'},
+                              [Component.text('schedule')],
+                            ),
+                            Component.text(
+                              '${content.projMetaUpdated} ${GitHubApiService.formatPushedDate(meta.pushedAt!, content.contribMonthAbbrs)}',
+                            ),
+                          ],
+                        ),
+                    ],
+                  );
+                }(),
               if (lib.installCommand != null)
                 () {
                   final isCopied = _copiedPkgName == lib.name;

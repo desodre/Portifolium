@@ -33,6 +33,7 @@ class ProjectCaseStudy {
 class ProjectEntry {
   final String name;
   final String url;
+  final String? githubRepo;
   final String description;
   final List<String> techs;
   final String icon;
@@ -42,6 +43,7 @@ class ProjectEntry {
   const ProjectEntry({
     required this.name,
     required this.url,
+    this.githubRepo,
     required this.description,
     required this.techs,
     this.icon = 'code',
@@ -86,6 +88,7 @@ class OpenSourceLibrary {
   final String description;
   final String registry; // 'pub.dev', 'PyPI', 'GitHub', 'Maven Central'
   final String url;
+  final String? githubRepo;
   final List<String> techStack;
   final String? badgeText;
   final String? installCommand;
@@ -95,6 +98,7 @@ class OpenSourceLibrary {
     required this.description,
     required this.registry,
     required this.url,
+    this.githubRepo,
     required this.techStack,
     this.badgeText,
     this.installCommand,
@@ -177,6 +181,11 @@ class PortfolioContent {
   final String projectsFeaturedBadge;
   final String projViewCaseStudy;
   final String projOpenRepo;
+  final String projLiveApiBadge;
+  final String projMetaStars;
+  final String projMetaForks;
+  final String projMetaUpdated;
+  final String projMetaLanguage;
   final String caseStudyRoleLabel;
   final String caseStudyProblemLabel;
   final String caseStudyArchitectureLabel;
@@ -268,6 +277,11 @@ class PortfolioContent {
     required this.projectsFeaturedBadge,
     required this.projViewCaseStudy,
     required this.projOpenRepo,
+    required this.projLiveApiBadge,
+    required this.projMetaStars,
+    required this.projMetaForks,
+    required this.projMetaUpdated,
+    required this.projMetaLanguage,
     required this.caseStudyRoleLabel,
     required this.caseStudyProblemLabel,
     required this.caseStudyArchitectureLabel,
@@ -560,6 +574,11 @@ const Map<String, PortfolioContent> kContent = {
     projectsFeaturedBadge: 'Featured',
     projViewCaseStudy: 'Architecture',
     projOpenRepo: 'Repository',
+    projLiveApiBadge: 'Live via GitHub API',
+    projMetaStars: 'stars',
+    projMetaForks: 'forks',
+    projMetaUpdated: 'Updated',
+    projMetaLanguage: 'Language',
     caseStudyRoleLabel: 'Role',
     caseStudyProblemLabel: 'Technical Challenge',
     caseStudyArchitectureLabel: 'Architecture & Solution',
@@ -735,6 +754,7 @@ const Map<String, PortfolioContent> kContent = {
       ProjectEntry(
         name: 'Adb Utils',
         url: 'https://pub.dev/packages/adb_utils',
+        githubRepo: 'adb_utils',
         description:
             'Open-source Dart library wrapping ADB commands for seamless Android device interaction from Dart code.',
         techs: ['Dart', 'ADB', 'Pub.dev'],
@@ -884,6 +904,7 @@ const Map<String, PortfolioContent> kContent = {
             'Open-source Dart package wrapping Android Debug Bridge (ADB) commands for seamless device automation directly from Dart & Flutter code.',
         registry: 'pub.dev',
         url: 'https://pub.dev/packages/adb_utils',
+        githubRepo: 'adb_utils',
         techStack: ['Dart', 'ADB', 'Pub.dev'],
         badgeText: 'pub.dev package',
         installCommand: 'flutter pub add adb_utils',
@@ -894,6 +915,7 @@ const Map<String, PortfolioContent> kContent = {
             'Python UI automation framework for Android devices. Provides high-level Python APIs orchestrating ADB, Fastboot, and UIAutomator2.',
         registry: 'PyPI',
         url: 'https://pypi.org/project/geppetto-android/',
+        githubRepo: 'Geppetto',
         techStack: ['Python', 'PyPI', 'UIAutomator2', 'ADB'],
         badgeText: 'PyPI package',
         installCommand: 'pip install geppetto-android',
@@ -1048,6 +1070,11 @@ const Map<String, PortfolioContent> kContent = {
     projectsFeaturedBadge: 'Destaque',
     projViewCaseStudy: 'Ver arquitetura',
     projOpenRepo: 'Repositório',
+    projLiveApiBadge: 'Ao vivo via GitHub API',
+    projMetaStars: 'estrelas',
+    projMetaForks: 'forks',
+    projMetaUpdated: 'Atualizado',
+    projMetaLanguage: 'Linguagem',
     caseStudyRoleLabel: 'Atuação',
     caseStudyProblemLabel: 'Desafio Técnico',
     caseStudyArchitectureLabel: 'Arquitetura & Solução',
@@ -1223,6 +1250,7 @@ const Map<String, PortfolioContent> kContent = {
       ProjectEntry(
         name: 'Adb Utils',
         url: 'https://pub.dev/packages/adb_utils',
+        githubRepo: 'adb_utils',
         description:
             'Biblioteca Dart open-source que encapsula comandos ADB para interação com dispositivos Android a partir do Dart.',
         techs: ['Dart', 'ADB', 'Pub.dev'],
@@ -1372,6 +1400,7 @@ const Map<String, PortfolioContent> kContent = {
             'Pacote Dart open-source que encapsula comandos do Android Debug Bridge (ADB) para automação de dispositivos diretamente a partir de código Dart/Flutter.',
         registry: 'pub.dev',
         url: 'https://pub.dev/packages/adb_utils',
+        githubRepo: 'adb_utils',
         techStack: ['Dart', 'ADB', 'Pub.dev'],
         badgeText: 'Pacote pub.dev',
         installCommand: 'flutter pub add adb_utils',
@@ -1382,6 +1411,7 @@ const Map<String, PortfolioContent> kContent = {
             'Framework Python de automação de UI para dispositivos Android. Fornece APIs de alto nível orquestrando ADB, Fastboot e UIAutomator2.',
         registry: 'PyPI',
         url: 'https://pypi.org/project/geppetto-android/',
+        githubRepo: 'Geppetto',
         techStack: ['Python', 'PyPI', 'UIAutomator2', 'ADB'],
         badgeText: 'Pacote PyPI',
         installCommand: 'pip install geppetto-android',
